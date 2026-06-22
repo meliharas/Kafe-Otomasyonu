@@ -1,0 +1,134 @@
+﻿@model EntityLayer.Siparis
+@{
+    Layout = null;
+}
+
+<style>
+    .fis-container {
+        width: 100%;
+        max-width: 350px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #fff;
+        font-family: 'Courier New', Courier, monospace;
+        color: #000;
+    }
+
+    .fis-header {
+        text-align: center;
+        border-bottom: 1px dashed #000;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+    }
+
+    .fis-title {
+        font-size: 1.4rem;
+        font-weight: bold;
+        margin: 0;
+    }
+
+    .fis-info {
+        font-size: 0.85rem;
+        margin-top: 5px;
+    }
+
+    .fis-table {
+        width: 100%;
+        font-size: 0.9rem;
+        border-collapse: collapse;
+    }
+
+        .fis-table th {
+            border-bottom: 1px solid #000;
+            text-align: left;
+            padding: 5px 0;
+        }
+
+        .fis-table td {
+            padding: 5px 0;
+        }
+
+    .fis-divider {
+        border-top: 1px dashed #000;
+        margin: 10px 0;
+    }
+
+    .fis-total-row {
+        display: flex;
+        justify-content: space-between;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    .fis-footer {
+        text-align: center;
+        font-size: 0.8rem;
+        margin-top: 20px;
+        font-style: italic;
+    }
+
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .fis-container, .fis-container * {
+            visibility: visible;
+        }
+
+        .fis-container {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="fis-container">
+    <div class="fis-header">
+        <p class="fis-title">☕ ARAS KAFE</p>
+        <div class="fis-info">
+            <div>Tarih: @Model.SiparisTarihi.ToString("dd.MM.yyyy HH:mm")</div>
+            <div>Masa: <strong>@Model.Masa.MasaNo</strong></div>
+            <div>Fiş No: #@Model.Id</div>
+        </div>
+    </div>
+
+    <table class="fis-table">
+        <thead>
+            <tr>
+                <th>Ürün</th>
+                <th style="text-align: center;">Adet</th>
+                <th style="text-align: right;">Tutar</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detay in Model.SiparisDetaylari)
+            {
+                <tr>
+                    <td>@detay.Urun?.UrunAdi</td>
+                    <td style="text-align: center;">@detay.Adet</td>
+                    <td style="text-align: right;">@((detay.Adet * detay.BirimFiyat).ToString("N2")) ₺</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="fis-divider"></div>
+
+    <div class="fis-total-row">
+        <span>TOPLAM:</span>
+        <span>@Model.ToplamTutar.ToString("N2") ₺</span>
+    </div>
+
+    <div style="font-size: 0.85rem; margin-top: 5px;">
+        <span>Ödeme Tipi:</span>
+        <span class="badge bg-dark">@Model.OdemeTipi</span>
+    </div>
+
+    <div class="fis-footer">
+        <p>Bizi tercih ettiğiniz için teşekkür ederiz!</p>
+        <p>Yine bekleriz...</p>
+    </div>
+</div>

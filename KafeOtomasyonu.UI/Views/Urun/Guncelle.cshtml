@@ -1,0 +1,34 @@
+﻿@model EntityLayer.Urun
+
+@{
+    ViewData["Title"] = "Ürün Güncelle";
+}
+
+<div class="card mt-4 shadow-sm">
+    <div class="card-header bg-warning text-dark fw-bold">
+        <i class="bi bi-pencil-square"></i> Ürün Güncelle
+    </div>
+    <div class="card-body">
+        <form method="post" action="/Urun/Guncelle">
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="KategoriId" />
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Ürün Adı</label>
+                <input type="text" asp-for="UrunAdi" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Fiyat (₺)</label>
+                <input type="text" asp-for="Fiyat" class="form-control" required />
+            </div>
+
+            <button type="submit" class="btn btn-success shadow-sm">
+                <i class="bi bi-check-circle"></i> Değişiklikleri Kaydet
+            </button>
+            <a href="/Urun/Index" class="btn btn-secondary shadow-sm">İptal</a>
+
+        </form>
+    </div>
+</div>

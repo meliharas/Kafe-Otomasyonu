@@ -1,0 +1,104 @@
+﻿@model IEnumerable<EntityLayer.Masa>
+
+<div class="d-flex justify-content-between align-items-center p-3 border-bottom bg-white sticky-top mobile-cafe-header">
+    <h3 class="mb-0 fw-bold text-dark">Masa Planı</h3>
+    <button class="btn btn-link p-0 text-dark"><i class="fa fa-bell-o fs-4"></i></button>
+</div>
+
+<div class="container-fluid mt-3 px-3">
+    @if (User.IsInRole("Yönetici") || User.IsInRole("Admin"))
+    {
+        <div class="mb-4 d-grid">
+            <a href="/Masa/Ekle" class="btn btn-primary btn-lg w-100 rounded-pill shadow add-table-btn fw-bold">Yeni Masa Tanımla</a>
+        </div>
+    }
+
+    <div class="row g-3">
+        @foreach (var item in Model)
+        {
+            <div class="col-6 col-sm-4 col-md-3">
+                
+                <div class="card h-100 masa-card rounded-4 shadow-sm border-0 @(item.Durum ? "table-occupied" : "table-free")">
+                    <div class="card-body p-4 text-center d-flex flex-column justify-content-center align-items-center">
+                        <span class="text-muted fw-bold small text-uppercase">Masa</span>
+                        <h2 class="display-3 fw-bold mb-1 card-table-number">@item.MasaNo</h2>
+
+                        <div class="status-indicator mt-1 w-100">
+                            @if (item.Durum)
+                            {
+                                <span class="badge bg-danger rounded-pill px-3 py-1 fw-bold text-white fs-6 occupied-badge">Dolu</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success rounded-pill px-3 py-1 fw-bold free-badge fs-6">Boş</span>
+                            }
+                        </div>
+                    </div>
+
+                    <a href="/Siparis/Masa/@item.Id" class="stretched-link"></a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .mobile-cafe-header {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+        .mobile-cafe-header h3 {
+            color: #212529; 
+        }
+
+    .add-table-btn {
+        background-color: #1a73e8; 
+        border-color: #1a73e8;
+        color: #fff;
+    }
+
+        .add-table-btn:hover, .add-table-btn:active {
+            background-color: #0b57d0;
+            border-color: #0b57d0;
+            color: #fff;
+        }
+
+    .masa-card {
+        transition: transform 0.1s, box-shadow 0.1s;
+        cursor: pointer;
+        min-height: 190px; 
+        background-color: #fff;
+    }
+
+        .masa-card:active {
+            transform: scale(0.97);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .masa-card.table-free {
+            border: 1px solid #e0e0e0 !important; 
+        }
+
+            .masa-card.table-free .card-table-number {
+                color: #212529;
+            }
+
+            .masa-card.table-free .free-badge {
+                background-color: #28a745;
+                color: #fff;
+            }
+
+        .masa-card.table-occupied {
+            background-color: #fff; 
+            border: 1px solid #dc3545 !important; 
+        }
+
+            .masa-card.table-occupied .card-table-number {
+                color: #dc3545; 
+            }
+
+            .masa-card.table-occupied .occupied-badge {
+                background-color: #dc3545;
+                color: #fff;
+            }
+</style>

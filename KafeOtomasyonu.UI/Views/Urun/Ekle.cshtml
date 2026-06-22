@@ -1,0 +1,54 @@
+﻿@model EntityLayer.Urun
+
+@{
+    ViewData["Title"] = "Yeni Ürün Ekle";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0" style="border-radius: 24px;">
+                <div class="card-header bg-primary text-white p-4" style="border-radius: 24px 24px 0 0;">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-plus-circle me-2"></i>Yeni Ürün Ekle</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Ekle" method="post">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted">Ürün Adı</label>
+                            <input type="text" asp-for="UrunAdi" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted">Fiyat (₺)</label>
+                            <input type="number" step="0.01" asp-for="Fiyat" class="form-control rounded-pill border-light bg-light p-3" placeholder="0,00" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted">Kategori</label>
+                            <select asp-for="KategoriId" class="form-select rounded-pill border-light bg-light p-3"
+                                    asp-items="ViewBag.KategoriListesi">
+                                <option value="">Kategori Seçiniz...</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted">Durum</label>
+                            <div class="form-check form-switch ms-2">
+                                <input class="form-check-input" type="checkbox" asp-for="Durum" checked>
+                                <label class="form-check-label">Satışta mı?</label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold py-3 shadow-sm">
+                                <i class="bi bi-save me-2"></i>Ürünü Kaydet
+                            </button>
+                            <a href="/Urun/Index" class="btn btn-light rounded-pill fw-bold text-muted">İptal</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,87 @@
+﻿@model IEnumerable<EntityLayer.SiparisDetay>
+
+<style>
+    body {
+        background-color: #0f172a;
+        color: white;
+    }
+    .kitchen-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 20px;
+        transition: 0.3s;
+    }
+
+    .status-waiting {
+        border-left: 8px solid #f59e0b;
+    }
+    .product-name {
+        font-size: 1.4rem;
+        font-weight: 800;
+    }
+
+    .table-badge {
+        background: #38bdf8;
+        color: #0f172a;
+        font-weight: 900;
+        padding: 5px 15px;
+        border-radius: 10px;
+    }
+
+    .btn-ready {
+        background: #22c55e;
+        border: none;
+        font-weight: 700;
+        border-radius: 12px;
+        padding: 10px 20px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold text-info"><i class="bi bi-fire me-2"></i>Mutfak Ekranı Canlı</h1>
+        <div id="connection-status" class="badge bg-success">Canlı Bağlantı Aktif</div>
+    </div>
+
+    <div class="row g-3" id="order-container">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4 col-xl-3 order-card" id="card-@item.Id">
+                <div class="kitchen-card p-4 h-100 status-waiting shadow-lg">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="table-badge">@item.Siparis.Masa.MasaNo</span>
+                        <small class="text-muted">@item.Siparis.SiparisTarihi.ToString("HH:mm")</small>
+                    </div>
+
+                    <div class="product-name mb-1">@item.Urun.UrunAdi</div>
+                    <div class="fs-4 text-warning mb-3">x @item.Adet Adet</div>
+
+                    <div class="d-grid gap-2">
+                        <button onclick="durumDegistir(@item.Id, 'Hazır')" class="btn-ready text-white">
+                            <i class="bi bi-check-all me-1"></i> HAZIR
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+<script>
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/siparisHub")
+        .build();
+
+    connection.on("ReceiveNewOrder", function () {
+        location.reload();
+    });
+
+    connection.start();
+
+    function durumDegistir(id, durum) {
+        $.post("/Mutfak/DurumGuncelle", { id: id, yeniDurum: durum }, function () {
+            $("#card-" + id).fadeOut(300);
+        });
+    }
+</script>

@@ -1,0 +1,224 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kafe Pro - @ViewData["Title"]</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-color: #f8fafc; 
+            color: #1e293b;
+        }
+
+        #wrapper {
+            display: flex;
+            width: 100%;
+            align-items: stretch;
+        }
+
+       
+        #sidebar {
+            min-width: 260px;
+            max-width: 260px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: #fff;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.05);
+        }
+
+            #sidebar ul li a {
+                padding: 12px 20px;
+                margin: 4px 15px; 
+                display: block;
+                color: #94a3b8;
+                text-decoration: none;
+                border-radius: 12px;
+                transition: all 0.2s;
+                font-size: 0.95rem;
+                font-weight: 500;
+            }
+
+                #sidebar ul li a:hover {
+                    color: #fff;
+                    background: rgba(255, 255, 255, 0.08);
+                    transform: translateX(5px);
+                }
+
+                #sidebar ul li a i {
+                    margin-right: 12px;
+                    font-size: 1.1rem;
+                    color: #38bdf8; 
+                }
+
+        @@media (max-width: 768px) {
+            #sidebar {
+                margin-left: -260px;
+                position: fixed;
+            }
+
+                #sidebar.active {
+                    margin-left: 0;
+                }
+
+            #content {
+                width: 100% !important;
+                padding: 15px !important;
+            }
+        }
+
+        #content {
+            width: 100%;
+            padding: 25px;
+            transition: all 0.3s;
+        }
+
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.8) !important;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 16px !important;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .user-panel {
+            background: rgba(255,255,255,0.03);
+            margin: 15px;
+            padding: 15px;
+            border-radius: 16px;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+            .sidebar-header h3 {
+                font-weight: 800;
+                letter-spacing: 1px;
+                background: linear-gradient(to right, #fff, #38bdf8);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+        #overlay {
+            display: none;
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 999;
+            backdrop-filter: blur(4px);
+        }
+
+            #overlay.active {
+                display: block;
+            }
+    </style>
+</head>
+<body>
+
+    <div id="overlay"></div>
+
+    <div id="wrapper">
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <h3 class="mb-0">KAFE PRO</h3>
+                <small class="text-info opacity-75">Kafe Otomasyonu</small>
+            </div>
+
+            <div class="user-panel d-flex align-items-center">
+                <div class="image">
+                    <i class="fa fa-user-circle fa-2x text-info"></i>
+                </div>
+                <div class="info ps-3">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="text-white fw-bold small">@User.Identity.Name?.ToUpper()</div>
+                        <span class="text-success" style="font-size: 11px;">
+                            <i class="fa fa-circle me-1"></i> Çevrimiçi
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <ul class="list-unstyled components sidebar-menu mt-2">
+                <li>
+                    <a href="/Siparis/Index"><i class="bi bi-grid-1x2-fill"></i> Masa Planı</a>
+                </li>
+
+                @if (User.IsInRole("Yönetici") || User.IsInRole("Mutfak"))
+                {
+                    <li>
+                        <a href="/Mutfak/Index"><i class="bi bi-fire"></i> Mutfak Ekranı</a>
+                    </li>
+                }
+
+                @if (User.IsInRole("Yönetici"))
+                {
+              
+                    <li><a href="/Urun/Index"><i class="bi bi-box-seam"></i> Ürünler</a></li>
+                    <li><a href="/Kategori/Index"><i class="bi bi-tags"></i> Kategoriler</a></li>
+                    <li><a href="/Masa/Index"><i class="bi bi-aspect-ratio"></i> Masalar</a></li>
+                    <li><a href="/Rapor/Index"><i class="bi bi-graph-up-arrow"></i> Raporlar</a></li>
+                }
+
+                <li class="mt-auto mb-4">
+                    <a href="/Login/LogOut" class="text-danger fw-bold border-0">
+                        <i class="fa fa-power-off me-2"></i> Çıkış Yap
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div id="content">
+            <nav class="navbar navbar-expand-lg navbar-light shadow-sm">
+                <div class="container-fluid">
+                    <button type="button" id="sidebarCollapse" class="btn btn-light border-0 rounded-circle me-3 d-lg-none">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+
+                    <span class="navbar-text fw-semibold text-muted d-none d-sm-inline">
+                        <i class="bi bi-clock-history me-1"></i> @DateTime.Now.ToString("HH:mm") | @DateTime.Now.ToString("dd MMM")
+                    </span>
+
+                    <div class="ms-auto">
+                        <div class="d-flex align-items-center bg-light px-3 py-1 rounded-pill border">
+                            <i class="bi bi-person-circle text-primary me-2"></i>
+                            <span class="small fw-bold">@(User.Identity?.Name ?? "Misafir")</span>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="page-body">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#sidebarCollapse, #overlay').on('click', function () {
+                $('#sidebar').toggleClass('active');
+                $('#overlay').toggleClass('active');
+            });
+        });
+    </script>
+</body>
+</html>

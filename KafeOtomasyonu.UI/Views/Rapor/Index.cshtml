@@ -1,0 +1,134 @@
+﻿@model List<EntityLayer.Siparis>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="/Rapor/Index" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-bold text-secondary">Başlangıç Tarihi</label>
+                <input type="date" name="baslangic" class="form-control" value="@ViewBag.Baslangic">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold text-secondary">Bitiş Tarihi</label>
+                <input type="date" name="bitis" class="form-control" value="@ViewBag.Bitis">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fa fa-filter"></i> Filtrele
+                </button>
+                <a href="/Rapor/Index" class="btn btn-outline-secondary w-100">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="container-fluid mt-4">
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card bg-success text-white border-0 shadow-sm p-3">
+                <small class="text-uppercase">Toplam Ciro</small>
+                <h2 class="fw-bold">₺@ViewBag.ToplamCiro.ToString("N2")</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-primary text-white border-0 shadow-sm p-3">
+                <small class="text-uppercase">Nakit Tahsilat</small>
+                <h2 class="fw-bold">₺@ViewBag.NakitToplam.ToString("N2")</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white border-0 shadow-sm p-3">
+                <small class="text-uppercase">Kart Tahsilat</small>
+                <h2 class="fw-bold">₺@ViewBag.KartToplam.ToString("N2")</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold text-secondary text-center">Son Yapılan Tahsilatlar</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr class="text-center">
+                                <th>No</th>
+                                <th>Masa</th>
+                                <th>Ödeme Yöntemi</th>
+                                <th>Tutar</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr class="text-center">
+                                    <td>#@item.Id</td>
+                                    <td>Masa @item.MasaId</td>
+                                    <td>
+                                        <span class="badge @(item.OdemeTipi == "Nakit" ? "bg-primary" : "bg-info") rounded-pill">
+                                            @item.OdemeTipi
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold text-success">₺@item.ToplamTutar.ToString("N2")</td>
+                                    <td>
+                                        <button onclick="fisGoster(@item.Id)" class="btn btn-sm btn-outline-dark">
+                                            <i class="fa fa-print"></i> Fişi Gör
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="fisModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-dark text-white border-0">
+                <h6 class="modal-title">🧾 Fiş Önizleme</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0" id="fisIcerik">
+            </div>
+            <div class="modal-footer border-0 bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Kapat</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+                    <i class="fa fa-print me-1"></i> Yazdır
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function fisGoster(id) {
+        // Modal'ı bul
+        var myModal = new bootstrap.Modal(document.getElementById('fisModal'));
+
+        // İçeriği temizle ve yükleniyor de
+        document.getElementById('fisIcerik').innerHTML = '<div class="text-center p-4"><div class="spinner-border text-primary"></div></div>';
+
+        // Modal'ı aç
+        myModal.show();
+
+        // Veriyi çek
+        $.ajax({
+            url: '/Siparis/Fis/' + id,
+            type: 'GET',
+            success: function (data) {
+                document.getElementById('fisIcerik').innerHTML = data;
+            },
+            error: function () {
+                document.getElementById('fisIcerik').innerHTML = '<div class="alert alert-danger m-2">Fiş yüklenemedi!</div>';
+            }
+        });
+    }
+</script>

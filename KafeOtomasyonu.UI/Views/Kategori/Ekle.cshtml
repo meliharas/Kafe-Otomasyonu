@@ -1,0 +1,20 @@
+﻿@model EntityLayer.Kategori
+
+@{
+    ViewData["Title"] = "Yeni Kategori Ekle";
+}
+
+<div class="container mt-4">
+    <h2>Yeni Kategori Ekle</h2>
+    <hr />
+
+    <form method="post" action="/Kategori/Ekle">
+        <div class="form-group mb-3">
+            <label>Kategori Adı:</label>
+            <input type="text" name="KategoriAdi" class="form-control" required />
+        </div>
+
+        <button type="submit" class="btn btn-success">Kaydet</button>
+        <a href="/Kategori/Index" class="btn btn-secondary">İptal ve Geri Dön</a>
+    </form>
+</div>

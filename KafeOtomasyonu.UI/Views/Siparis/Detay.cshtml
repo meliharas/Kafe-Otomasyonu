@@ -1,0 +1,230 @@
+﻿@using EntityLayer
+@model Tuple<List<Urun>, List<SiparisDetay>>
+
+@{
+    ViewData["Title"] = "Masa " + ViewBag.MasaNo + " - Sipariş Paneli";
+}
+
+<style>
+    .menu-title {
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.5px;
+    }
+
+    .product-card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0 !important;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border-color: #38bdf8 !important;
+        }
+
+    .product-name {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 2px;
+    }
+
+    .product-price {
+        font-weight: 800;
+        color: #0f172a;
+        font-size: 1.1rem;
+    }
+
+    .qty-control {
+        display: flex;
+        align-items: center;
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 4px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-qty {
+        width: 30px;
+        height: 30px;
+        border: none;
+        background: #fff;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        cursor: pointer;
+    }
+
+    .qty-input {
+        width: 35px;
+        border: none;
+        background: transparent;
+        text-align: center;
+        font-weight: 700;
+    }
+
+    .receipt-card {
+        background: #ffffff;
+        border-radius: 24px;
+        border: none;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+        position: sticky;
+        top: 20px;
+    }
+
+    .receipt-header {
+        background: #1e293b;
+        color: #fff;
+        padding: 20px;
+        border-radius: 24px 24px 0 0;
+        text-align: center;
+    }
+
+    .total-amount {
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: #ef4444;
+        letter-spacing: -1.5px;
+    }
+
+    .btn-pay {
+        border-radius: 16px;
+        padding: 14px;
+        font-weight: 700;
+        border: none;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .btn-cash {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-card {
+        background: #0ea5e9;
+        color: white;
+    }
+</style>
+
+<div class="container-fluid py-2">
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+                <h3 class="menu-title m-0">
+                    <i class="bi bi-shop text-primary me-2"></i>Masa @ViewBag.MasaNo - Menü
+                </h3>
+            </div>
+
+            <div class="row g-3">
+                @foreach (var item in Model.Item1) 
+                {
+                    <div class="col-md-6 col-xl-6">
+                        <form action="/Siparis/SepeteEkle" method="post">
+                            <input type="hidden" name="masaId" value="@ViewBag.MasaId" />
+                            <input type="hidden" name="urunId" value="@item.Id" />
+
+                            <div class="product-card p-3 d-flex align-items-center">
+                                <div class="bg-light rounded-4 p-3 me-3">
+                                    <i class="bi bi-cup-hot fs-3 text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="product-name">@item.UrunAdi</div>
+                                    <div class="product-price">₺@item.Fiyat</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="qty-control mb-2">
+                                        <button type="button" class="btn-qty" onclick="decrement(@item.Id)"><i class="bi bi-dash"></i></button>
+                                        <input type="text" name="adet" id="input-@item.Id" class="qty-input" value="1" readonly>
+                                        <button type="button" class="btn-qty" onclick="increment(@item.Id)"><i class="bi bi-plus"></i></button>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm rounded-pill fw-bold px-3">
+                                        Ekle
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card receipt-card border-0">
+                <div class="receipt-header">
+                    <h5 class="mb-0 fw-bold">ADİSYON</h5>
+                    <small class="opacity-75">Sipariş ID: #@ViewBag.SiparisID</small>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="order-list mb-4" style="max-height: 350px; overflow-y: auto;">
+                        @if (Model.Item2.Count == 0)
+                        {
+                            <p class="text-center text-muted my-4">Henüz sipariş yok.</p>
+                        }
+                        @foreach (var detay in Model.Item2) 
+                        {
+                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-light">
+                                <div>
+                                    <div class="fw-bold text-dark">@detay.Urun.UrunAdi</div>
+                                    <small class="text-muted">@detay.Adet x ₺@detay.BirimFiyat</small>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <span class="fw-bold me-3">₺@(detay.Adet * detay.BirimFiyat)</span>
+                                    <a href="/Siparis/Sil?id=@detay.Id&masaId=@ViewBag.MasaId" class="text-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="pt-3 border-top border-dashed text-end">
+                        <div class="small fw-bold text-muted text-uppercase">Toplam Tutar</div>
+                        <div class="total-amount mb-4">
+                            ₺@(Model.Item2.Sum(x => x.Adet * x.BirimFiyat))
+                        </div>
+                    </div>
+
+                    @if (Model.Item2.Count > 0)
+                    {
+                        <div class="d-grid gap-3">
+                            <a href="/Siparis/OdemeAl?id=@ViewBag.SiparisID&tip=Nakit" class="btn btn-pay btn-cash">
+                                <i class="bi bi-cash-stack fs-5"></i> Nakit Ödeme
+                            </a>
+                            <a href="/Siparis/OdemeAl?id=@ViewBag.SiparisID&tip=Kredi Kartı" class="btn btn-pay btn-card">
+                                <i class="bi bi-credit-card-2-front fs-5"></i> Kredi Kartı
+                            </a>
+                        </div>
+                    }
+
+                    <a href="/Siparis/Index" class="btn btn-light w-100 rounded-pill fw-bold text-muted py-2 mt-3">
+                        <i class="bi bi-arrow-left me-1"></i> Masalara Geli Dön
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function increment(id) {
+        var input = document.getElementById('input-' + id);
+        input.value = parseInt(input.value) + 1;
+    }
+    function decrement(id) {
+        var input = document.getElementById('input-' + id);
+        if (parseInt(input.value) > 1) {
+            input.value = parseInt(input.value) - 1;
+        }
+    }
+</script>

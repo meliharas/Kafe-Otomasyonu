@@ -1,0 +1,142 @@
+﻿@model IEnumerable<EntityLayer.Masa>
+
+@{
+    ViewData["Title"] = "Masa Planı - Kafe Pro";
+}
+
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+        padding: 10px;
+    }
+
+    .page-title {
+        font-weight: 800;
+        letter-spacing: -1px;
+        color: #1e293b;
+        font-size: 1.75rem;
+    }
+
+    .masa-card {
+        background: #ffffff;
+        border-radius: 24px !important;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid #e2e8f0 !important;
+        position: relative;
+        min-height: 180px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+
+        .masa-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08) !important;
+            border-color: #38bdf8 !important;
+        }
+
+    .status-indicator {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 8px;
+        height: 100%;
+    }
+
+    .bg-occupied {
+        background: linear-gradient(to bottom, #ef4444, #b91c1c);
+    }
+    .bg-free {
+        background: linear-gradient(to bottom, #22c55e, #15803d);
+    }
+
+    .table-number {
+        font-weight: 900;
+        color: #0f172a;
+        font-size: 3rem;
+        line-height: 1;
+        margin-top: 10px;
+    }
+
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+
+    .btn-action {
+        border-radius: 14px;
+        font-size: 0.9rem;
+        padding: 10px;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+    @@media (max-width: 576px) {
+        .table-number
+
+    {
+        font-size: 2.2rem;
+    }
+
+    .masa-card {
+        min-height: 150px;
+        padding: 15px !important;
+    }
+
+    }
+</style>
+
+<div class="container-fluid py-2">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="page-title m-0">Masa Planı</h2>
+            <p class="text-muted small mb-0">Kafe genelindeki masaların doluluk durumu.</p>
+        </div>
+        <div class="d-none d-md-block">
+            <span class="badge bg-white text-dark border rounded-pill px-3 py-2 shadow-sm">
+                <i class="bi bi-info-circle text-primary me-2"></i> Toplam @Model.Count() Masa
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                <div class="card masa-card shadow-sm border-0 p-4">
+                    <div class="status-indicator @(item.Durum ? "bg-occupied" : "bg-free")"></div>
+
+                    <div class="text-center">
+                        <div class="table-label">Masa</div>
+                        <h3 class="table-number">@item.MasaNo</h3>
+
+                        <div class="mt-2">
+                            @if (item.Durum)
+                            {
+                                <span class="badge rounded-pill bg-danger bg-opacity-10 text-danger fw-bold" style="font-size: 10px;">
+                                    <i class="bi bi-dot"></i> DOLU
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill bg-success bg-opacity-10 text-success fw-bold" style="font-size: 10px;">
+                                    <i class="bi bi-dot"></i> BOŞ
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="mt-auto">
+                        <a href="/Siparis/Detay/@item.Id" class="btn btn-action w-100 @(item.Durum ? "btn-outline-danger" : "btn-primary shadow-sm")">
+                            <i class="bi @(item.Durum ? "bi-eye-fill" : "bi-plus-lg") me-1"></i>
+                            @(item.Durum ? "Gör" : "Aç")
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
